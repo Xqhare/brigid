@@ -48,7 +48,7 @@ use athena::XffValue;
 )]
 #[expect(clippy::pub_use, reason = "Public API Reexport")]
 pub use athena::process::{IoNiceClass, SchedulerPolicy};
-use mawu::read::{csv_headless, json};
+use mawu::read::{csv_headless, json, toml};
 
 use crate::{
     builder::BrigidBuilder,
@@ -312,9 +312,11 @@ fn try_read_file(path: PathBuf, data_type: Option<DataType>) -> BrigidResult<Xff
         Some(DataType::Xff) => nabu::serde::read(path),
         Some(DataType::Csv) => match csv_headless(path) {
             Ok(data) => {
-                let xff = data
-                    .to_csv_array()
-                    .ok_or_else(|| nemesis::NemesisError::from(BrigidError::Csv("File is not a CSV array".to_string())))?;
+                let xff = data.to_csv_array().ok_or_else(|| {
+                    nemesis::NemesisError::from(BrigidError::Csv(
+                        "File is not a CSV array".to_string(),
+                    ))
+                })?;
 
                 // If it's 1x1, return the single value, otherwise return the whole array
                 if xff.len() == 1 && xff[0].len() == 1 {
@@ -329,6 +331,12 @@ fn try_read_file(path: PathBuf, data_type: Option<DataType>) -> BrigidResult<Xff
             Err(err) => Err(err),
         },
         Some(DataType::Json) => json(path),
+        Some(DataType::Toml) => toml(path),
+        Some(DataType::Markdown) => match std::fs::read_to_string(path) {
+            Ok(contents) => Ok(XffValue::from(contents)),
+            Err(err) => Err(nemesis::NemesisError::from(BrigidError::from(err))),
+        },
+        Some(DataType::Data) => Ok(XffValue::from(read(path).map_err(BrigidError::from)?)),
         None => Err(nemesis::NemesisError::from(BrigidError::FileNotFound(
             path.to_string_lossy().to_string(),
         ))),
@@ -339,6 +347,8 @@ fn file_path_getter(file: &BrigidFile) -> BrigidResult<PathBuf> {
     if let Some(path) = file.path.as_ref() {
         Ok(path.clone())
     } else {
-        Err(nemesis::NemesisError::from(BrigidError::FileNotFound(file.name.clone())))
+        Err(nemesis::NemesisError::from(BrigidError::FileNotFound(
+            file.name.clone(),
+        )))
     }
 }

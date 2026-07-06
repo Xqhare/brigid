@@ -1,10 +1,10 @@
 [package]
 name = "brigid"
-version = "1.2.0"
+version = "1.3.0"
 edition = "2024"
 
 [dependencies]
 athena = { git = "https://github.com/xqhare/athena.git", features = ["process"] }
 nabu = { git = "https://github.com/xqhare/nabu.git" }
-mawu = { git = "https://github.com/xqhare/mawu.git" }
+mawu = { git = "https://github.com/xqhare/mawu.git", features = ["csv", "toml"] }
 nemesis = { git = "https://github.com/xqhare/nemesis.git" }

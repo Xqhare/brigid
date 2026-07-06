@@ -2,6 +2,8 @@ use std::path::Path;
 
 use athena::XffValue;
 use mawu::{MawuContents, mawu_value::MawuValue};
+use nabu::Data;
+use nemesis::NemesisError;
 
 use crate::error::BrigidResult;
 
@@ -14,6 +16,12 @@ pub enum Content {
     XFF(XffValue),
     /// JSON content stored as a `XffValue`
     JSON(XffValue),
+    /// TOML content stored as a `XffValue`
+    TOML(XffValue),
+    /// Markdown content, stored as a string returned as a `XffValue`
+    MARKDOWN(String),
+    /// Binary data for general use, stored as a `Vec<u8>` returned as a `XffValue`
+    DATA(Vec<u8>),
 }
 
 impl Content {
@@ -26,7 +34,9 @@ impl Content {
     #[inline]
     pub fn into_xff(self) -> XffValue {
         match self {
-            Content::CSV(xff) | Content::XFF(xff) | Content::JSON(xff) => xff,
+            Content::CSV(xff) | Content::XFF(xff) | Content::JSON(xff) | Content::TOML(xff) => xff,
+            Content::DATA(data) => XffValue::Data(Data::from(data)),
+            Content::MARKDOWN(markdown) => XffValue::from(markdown),
         }
     }
     /// Save the content to the specified path.
@@ -61,13 +71,27 @@ impl Content {
                 let contents = MawuContents::Csv(mawu_val);
                 mawu::write(path, contents)
             }
-            Content::XFF(xff) => {
-                nabu::serde::write(path, xff)
-            }
+            Content::XFF(xff) => nabu::serde::write(path, xff),
             Content::JSON(xff) => {
                 let contents = MawuContents::Json(xff);
                 mawu::write_pretty(path, contents, 2)
             }
+            Content::TOML(xff) => {
+                let contents = MawuContents::Toml(xff);
+                mawu::write(path, contents)
+            }
+            Content::DATA(data) => match std::fs::write(path, data) {
+                Ok(()) => Ok(()),
+                Err(e) => Err(NemesisError::new("brigid::content::save", e)
+                    .add_ctx("Tried to save general data")
+                    .add_ctx(format!("Target Path: {}", path.display()))),
+            },
+            Content::MARKDOWN(markdown) => match std::fs::write(path, markdown) {
+                Ok(()) => Ok(()),
+                Err(e) => Err(NemesisError::new("brigid::content::save", e)
+                    .add_ctx("Tried to save markdown")
+                    .add_ctx(format!("Target Path: {}", path.display()))),
+            },
         }
     }
 }

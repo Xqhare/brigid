@@ -11,6 +11,12 @@ pub enum DataType {
     Csv,
     /// JSON format
     Json,
+    /// TOML format
+    Toml,
+    /// Binary data
+    Data,
+    /// Markdown format
+    Markdown,
 }
 
 /// Represents a file in the Brigid structure.
@@ -89,6 +95,9 @@ impl BrigidFile {
             Content::XFF(_) => self.data_type = Some(DataType::Xff),
             Content::CSV(_) => self.data_type = Some(DataType::Csv),
             Content::JSON(_) => self.data_type = Some(DataType::Json),
+            Content::TOML(_) => self.data_type = Some(DataType::Toml),
+            Content::MARKDOWN(_) => self.data_type = Some(DataType::Markdown),
+            Content::DATA(_) => self.data_type = Some(DataType::Data),
         }
         self.default_content = Some(content);
         self
