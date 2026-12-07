@@ -124,7 +124,10 @@ impl BrigidFile {
     /// # Returns
     ///
     /// The `BrigidFile` instance.
-    pub fn with_fallback_path<P: Into<PathBuf>>(&mut self, path: P) -> &mut Self {
+    pub fn with_fallback_path<P>(&mut self, path: P) -> &mut Self
+    where
+        P: Into<PathBuf>,
+    {
         self.fallback_path = Some(path.into());
         self
     }

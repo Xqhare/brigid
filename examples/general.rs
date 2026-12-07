@@ -3,7 +3,7 @@ use brigid::Brigid;
 
 fn main() {
     let app_root = "app_name_data";
-    
+
     let brigid = Brigid::new(app_root)
         // Root file with fallback
         .file("mainfile.xff", |file| {
@@ -21,10 +21,14 @@ fn main() {
 
     // Retrieve files using relative paths
     let main = brigid.get_file("mainfile.xff").expect("Failed to get main");
-    let sub = brigid.get_file("internal/subfile.xff").expect("Failed to get subfile");
-    
+    let sub = brigid
+        .get_file("internal/subfile.xff")
+        .expect("Failed to get subfile");
+
     // Demonstrate recursive lookup (works if name is unique and not a path)
-    let sub_alt = brigid.get_file("subfile.xff").expect("Failed to get subfile via recursive lookup");
+    let sub_alt = brigid
+        .get_file("subfile.xff")
+        .expect("Failed to get subfile via recursive lookup");
 
     assert_eq!(main, XffValue::Null);
     assert_eq!(sub, XffValue::Null);

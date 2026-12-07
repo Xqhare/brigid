@@ -6,10 +6,7 @@ pub type BrigidResult<T> = core::result::Result<T, nemesis::NemesisError>;
 
 /// Represents errors that can occur during Brigid operations
 #[derive(Debug)]
-#[expect(
-    clippy::module_name_repetitions,
-    reason = "Compiler Type inference"
-)]
+#[expect(clippy::module_name_repetitions, reason = "Compiler Type inference")]
 pub enum BrigidError {
     /// A generic error with a message
     Generic(String),

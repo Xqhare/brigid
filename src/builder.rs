@@ -1,7 +1,4 @@
-use std::{
-    fs::create_dir_all,
-    path::PathBuf,
-};
+use std::{fs::create_dir_all, path::PathBuf};
 
 use athena::process::{
     IoNiceClass, SchedulerPolicy, set_ionice_value, set_nice_value, set_scheduler,
@@ -44,7 +41,10 @@ impl BrigidBuilder {
     ///
     /// A new `BrigidBuilder` instance.
     #[must_use]
-    pub fn new<P: Into<PathBuf>>(root: P) -> Self {
+    pub fn new<P>(root: P) -> Self
+    where
+        P: Into<PathBuf>,
+    {
         let root_path = root.into();
         Self {
             root_directory: BrigidDirectory::new(&root_path.to_string_lossy()),
@@ -121,11 +121,11 @@ impl BrigidBuilder {
     ///
     /// The `BrigidBuilder` instance.
     #[must_use]
-    pub fn add_license<P: Into<PathBuf>, S: Into<String>>(
-        mut self,
-        license: S,
-        target_path: P,
-    ) -> Self {
+    pub fn add_license<P, S>(mut self, license: S, target_path: P) -> Self
+    where
+        P: Into<PathBuf>,
+        S: Into<String>,
+    {
         let license = license.into();
         let target_path = target_path.into();
         if target_path.is_dir() {
