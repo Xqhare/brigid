@@ -92,7 +92,10 @@ impl Brigid {
     /// ```
     #[expect(clippy::new_ret_no_self, reason = "Builder pattern")]
     #[inline]
-    pub fn new<P: Into<PathBuf>>(root: P) -> BrigidBuilder {
+    pub fn new<P>(root: P) -> BrigidBuilder
+    where
+        P: Into<PathBuf>,
+    {
         BrigidBuilder::new(root)
     }
     /// Returns the root path of the project.

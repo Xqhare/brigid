@@ -42,7 +42,7 @@ impl Display for SystemWarning {
                 write!(f, "Invalid I/O nice value: {val}. Must be between 0 and 7")
             }
             SystemWarning::LicenseTargetDir(path) => {
-                write!(f, "License target path is a directory: {:?}", path)
+                write!(f, "License target path is a directory: {path:?}")
             }
         }
     }

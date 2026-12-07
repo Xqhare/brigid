@@ -4,9 +4,7 @@ use brigid::error::BrigidError;
 #[test]
 fn test_file_not_found() {
     let root = "test_root_not_found";
-    let brigid = Brigid::new(root)
-        .establish()
-        .expect("Failed to establish");
+    let brigid = Brigid::new(root).establish().expect("Failed to establish");
 
     let res = brigid.get_file("non_existent.json");
     match res {

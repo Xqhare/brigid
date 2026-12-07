@@ -1,6 +1,6 @@
+use athena::XffValue;
 use brigid::Brigid;
 use brigid::content::Content;
-use athena::XffValue;
 
 #[test]
 fn test_get_raw_file() {
@@ -12,7 +12,9 @@ fn test_get_raw_file() {
         .establish()
         .expect("Failed to establish");
 
-    let raw = brigid.get_raw_file("test.bin").expect("Failed to get raw file");
+    let raw = brigid
+        .get_raw_file("test.bin")
+        .expect("Failed to get raw file");
     let content = String::from_utf8(raw).unwrap();
     // JSON "Hello World" will be saved with pretty formatting (2 spaces indent)
     // but the value itself is on its own line
