@@ -1,4 +1,5 @@
 {
-  "all": true
+  "all": true,
+  "requires": ["athena", "nabu", "mawu", "nemesis"]
 }
 
